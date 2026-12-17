@@ -1,0 +1,4 @@
+source_month,drug_name,batch_no,manufacturer,reason,reported_by,state,mfg_date,exp_date,source_url,is_demo
+2026-11,DEMO Paracip 500 Tablets,DPC2411,Demo Pharma Pvt Ltd,SPURIOUS,CDSCO,,2024-11,2027-10,,true
+2026-11,DEMO Amlovas 5 Tablets,AMV0925B,Demo Lifesciences,NSQ,STATE,Maharashtra,2025-09,2027-08,,true
+2026-10,DEMO Metfor 500 SR,MTF25017,Demo Remedies,NSQ,CDSCO,,2025-01,2026-12,,true
