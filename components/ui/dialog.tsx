@@ -15,7 +15,7 @@ export const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("ndc-overlay fixed inset-0 z-50 bg-ink/45 backdrop-blur-md", className)}
+    className={cn("ndc-overlay fixed inset-0 z-50 bg-ink/50 backdrop-blur-[2px]", className)}
     {...props}
   />
 ));
@@ -30,7 +30,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "ndc-dialog fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] border border-white/80 bg-surface p-6 shadow-lift",
+        "ndc-dialog fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[24px] border border-line bg-surface p-6 shadow-card",
         className,
       )}
       {...props}
@@ -39,9 +39,9 @@ export const DialogContent = React.forwardRef<
       {!hideClose && (
         <DialogPrimitive.Close
           aria-label={closeLabel}
-          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          className="absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2"
         >
-          <X size={19} strokeWidth={1.75} />
+          <X size={20} strokeWidth={1.75} />
         </DialogPrimitive.Close>
       )}
     </DialogPrimitive.Content>
@@ -57,7 +57,7 @@ export const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title ref={ref} className={cn("font-display text-[26px] leading-8 text-ink", className)} {...props} />
+  <DialogPrimitive.Title ref={ref} className={cn("text-[22px] font-semibold leading-7 text-ink", className)} {...props} />
 ));
 DialogTitle.displayName = "DialogTitle";
 

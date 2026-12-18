@@ -1,7 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, Check, ImagePlus, Lightbulb, Loader2, RotateCcw, ScanLine, Sparkles } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AlertTriangle, ArrowLeft, Check, ImagePlus, RotateCcw, ScanLine, Sparkles } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -26,13 +25,10 @@ interface Photo {
   url: string;
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 function CheckFlow() {
   const { t, lang } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
-  const reduce = useReducedMotion();
   const sampleParam = params.get("sample");
 
   const [phase, setPhase] = useState<Phase>("capture");
@@ -214,134 +210,94 @@ function CheckFlow() {
 
   return (
     <AppShell>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={phase}
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, y: -8 }}
-          transition={{ duration: 0.28, ease: EASE }}
-          className="flex flex-col gap-5"
-        >
-          {phase === "capture" && (
-            <>
-              <div>
-                <p className="mb-2 font-mono text-[11px] font-medium tracking-[0.18em] text-brand">01</p>
-                <h1 className="font-display text-[36px] leading-[1.05] text-ink">{t("check.title")}</h1>
-                <p className="mt-2 text-[16px] leading-7 text-ink-2">{t("check.sub")}</p>
-              </div>
-              <Viewfinder onCapture={handlePhoto} onUpload={handlePhoto} onCode={onCode} qrFound={Boolean(code)} />
-              {preparing && (
-                <p role="status" className="flex items-center justify-center gap-2 text-center text-[15px] text-ink-2">
-                  <Loader2 size={16} className="animate-spin" />
-                  {t("check.preparing")}
-                </p>
-              )}
-              <Card className="p-5">
-                <p className="mb-3 flex items-center gap-2 text-[14px] font-semibold text-ink">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                    <Lightbulb size={15} strokeWidth={2} />
-                  </span>
-                  {t("check.tips")}
-                </p>
-                <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[14px] text-ink-2">
-                  {["check.tip.light", "check.tip.glare", "check.tip.steady", "check.tip.frame"].map((k) => (
-                    <li key={k} className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-soft text-green">
-                        <Check size={12} strokeWidth={2.5} />
-                      </span>
-                      {t(k)}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-              <Button variant="secondary" size="sm" onClick={() => setSamples(true)} className="self-center">
-                <Sparkles size={18} strokeWidth={1.75} />
-                {t("check.sampleOpen")}
-              </Button>
-            </>
-          )}
+      {phase === "capture" && (
+        <div className="flex flex-col gap-5">
+          <div>
+            <h1 className="font-display text-[34px] leading-10 text-ink">{t("check.title")}</h1>
+            <p className="mt-1 text-[16px] leading-6 text-ink-2">{t("check.sub")}</p>
+          </div>
+          <Viewfinder onCapture={handlePhoto} onUpload={handlePhoto} onCode={onCode} qrFound={Boolean(code)} />
+          {preparing && <p role="status" className="text-center text-[15px] text-ink-2">{t("check.preparing")}</p>}
+          <Card className="p-4">
+            <p className="mb-2 text-[14px] font-semibold text-ink">{t("check.tips")}</p>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-2 text-[14px] text-ink-2">
+              {["check.tip.light", "check.tip.glare", "check.tip.steady", "check.tip.frame"].map((k) => (
+                <li key={k} className="flex items-center gap-2">
+                  <Check size={14} strokeWidth={2.25} className="shrink-0 text-green" />
+                  {t(k)}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Button variant="ghost" size="sm" onClick={() => setSamples(true)} className="self-center">
+            <Sparkles size={18} strokeWidth={1.75} />
+            {t("check.sampleOpen")}
+          </Button>
+        </div>
+      )}
 
-          {phase === "preview" && photo && (
+      {phase === "preview" && photo && (
+        <div className="flex flex-col gap-4">
+          <h1 className="font-display text-[34px] leading-10 text-ink">{t("check.preview.title")}</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo.url} alt="" className="w-full rounded-[24px] border border-line object-cover shadow-card" />
+          <div
+            role="status"
+            className={
+              code
+                ? "flex items-center gap-2 rounded-input bg-green-soft px-4 py-3 text-[15px] font-medium text-green-ink"
+                : "flex items-center gap-2 rounded-input bg-surface-2 px-4 py-3 text-[15px] text-ink-2"
+            }
+          >
+            {code ? <Check size={18} strokeWidth={2.25} /> : <ScanLine size={18} strokeWidth={1.75} />}
+            {code ? (secondTried ? t("check.preview.secondFound") : t("check.preview.qr")) : secondTried ? t("check.preview.secondNone") : t("check.preview.noQr")}
+          </div>
+          {!code && (
             <>
-              <div>
-                <p className="mb-2 font-mono text-[11px] font-medium tracking-[0.18em] text-brand">02</p>
-                <h1 className="font-display text-[36px] leading-[1.05] text-ink">{t("check.preview.title")}</h1>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.url}
-                alt=""
-                className="aspect-[4/3] w-full rounded-[28px] border border-white/80 object-cover shadow-lift ring-1 ring-ink/5"
+              <Button variant="secondary" size="sm" disabled={preparing} onClick={() => secondRef.current?.click()}>
+                <ImagePlus size={18} strokeWidth={1.75} />
+                {preparing ? t("check.preparing") : t("check.preview.second")}
+              </Button>
+              <input
+                ref={secondRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) void handleSecond(f);
+                }}
               />
-              <div
-                role="status"
-                className={
-                  code
-                    ? "flex items-center gap-2.5 rounded-input border border-green/20 bg-green-soft px-4 py-3 text-[15px] font-medium text-green-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]"
-                    : "flex items-center gap-2.5 rounded-input border border-line bg-surface-2/80 px-4 py-3 text-[15px] text-ink-2"
-                }
-              >
-                {code ? (
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green text-white">
-                    <Check size={14} strokeWidth={2.5} />
-                  </span>
-                ) : (
-                  <ScanLine size={18} strokeWidth={1.75} className="shrink-0" />
-                )}
-                {code ? (secondTried ? t("check.preview.secondFound") : t("check.preview.qr")) : secondTried ? t("check.preview.secondNone") : t("check.preview.noQr")}
-              </div>
-              {!code && (
-                <>
-                  <Button variant="secondary" size="sm" disabled={preparing} onClick={() => secondRef.current?.click()}>
-                    <ImagePlus size={18} strokeWidth={1.75} />
-                    {preparing ? t("check.preparing") : t("check.preview.second")}
-                  </Button>
-                  <input
-                    ref={secondRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = "";
-                      if (f) void handleSecond(f);
-                    }}
-                  />
-                </>
-              )}
-              <Button onClick={start} disabled={preparing} className="w-full">
-                <ScanLine size={19} strokeWidth={1.8} />
-                {t("check.preview.go")}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={retake}>
-                <RotateCcw size={18} strokeWidth={1.75} />
-                {t("check.preview.retake")}
-              </Button>
             </>
           )}
+          <Button onClick={start} disabled={preparing}>{t("check.preview.go")}</Button>
+          <Button variant="ghost" size="sm" onClick={retake}>
+            <RotateCcw size={18} strokeWidth={1.75} />
+            {t("check.preview.retake")}
+          </Button>
+        </div>
+      )}
 
-          {phase === "error" && (
-            <div className="flex flex-col items-center gap-4 py-10 text-center">
-              <span className="flex h-[72px] w-[72px] items-center justify-center rounded-[24px] bg-gradient-to-br from-amber-soft to-accent-soft text-amber shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_14px_30px_-14px_rgba(180,99,10,0.5)] ring-1 ring-amber/20">
-                <AlertTriangle size={32} strokeWidth={1.75} />
-              </span>
-              <p className="text-[20px] font-semibold leading-7 text-ink">
-                {errorKind === "ocr" ? t("err.ocr") : errorKind === "tooLarge" ? t("err.tooLarge") : t("err.network")}
-              </p>
-              {errorKind === "ocr" && <p className="max-w-xs text-[15px] leading-6 text-ink-2">{t("err.ocr.tips")}</p>}
-              <div className="mt-2 flex w-full flex-col gap-3">
-                {errorKind === "network" && photo && <Button onClick={start}>{t("common.retry")}</Button>}
-                <Button variant={errorKind === "network" && photo ? "secondary" : "primary"} onClick={retake}>
-                  <ArrowLeft size={18} strokeWidth={1.75} />
-                  {t("check.preview.retake")}
-                </Button>
-              </div>
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
+      {phase === "error" && (
+        <div className="flex flex-col items-center gap-4 py-10 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-soft text-amber">
+            <AlertTriangle size={30} strokeWidth={1.75} />
+          </span>
+          <p className="text-[20px] font-semibold text-ink">
+            {errorKind === "ocr" ? t("err.ocr") : errorKind === "tooLarge" ? t("err.tooLarge") : t("err.network")}
+          </p>
+          {errorKind === "ocr" && <p className="max-w-xs text-[15px] leading-6 text-ink-2">{t("err.ocr.tips")}</p>}
+          <div className="mt-2 flex w-full flex-col gap-3">
+            {errorKind === "network" && photo && <Button onClick={start}>{t("common.retry")}</Button>}
+            <Button variant={errorKind === "network" && photo ? "secondary" : "primary"} onClick={retake}>
+              <ArrowLeft size={18} strokeWidth={1.75} />
+              {t("check.preview.retake")}
+            </Button>
+          </div>
+        </div>
+      )}
 
       <ProcessingSheet
         open={phase === "processing"}

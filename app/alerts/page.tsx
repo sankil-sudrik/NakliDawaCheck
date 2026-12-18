@@ -57,36 +57,35 @@ export default function AlertsPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <div>
-          <h1 className="font-display text-[36px] leading-[1.05] text-ink">{t("alerts.title")}</h1>
+          <h1 className="font-display text-[34px] leading-10 text-ink">{t("alerts.title")}</h1>
           {data && (
-            <p className="mt-2 text-[15px] leading-6 text-ink-2">
+            <p className="mt-1 text-[15px] leading-6 text-ink-2">
               {t("alerts.sub", { month: data.latestMonth ? month(data.latestMonth) : t("common.dash"), count: data.total })}
             </p>
           )}
         </div>
 
-        <div className="sticky top-[68px] z-20 -mx-1 rounded-[22px] border border-white/70 bg-bg/85 p-3 shadow-card backdrop-blur-xl">
-          <div className="relative">
-            <Search size={18} strokeWidth={1.75} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
-            <Input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t("alerts.search")}
-              aria-label={t("alerts.search")}
-              className="pl-10"
-            />
-          </div>
-          <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="mt-2.5 block">
-            <TabsList aria-label="Filter">
-              <TabsTrigger value="all">{t("alerts.filter.all")}</TabsTrigger>
-              <TabsTrigger value="SPURIOUS">{t("alerts.filter.spurious")}</TabsTrigger>
-              <TabsTrigger value="NSQ">{t("alerts.filter.nsq")}</TabsTrigger>
-            </TabsList>
-          </Tabs>
+        <div className="relative">
+          <Search size={18} strokeWidth={1.75} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
+          <Input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("alerts.search")}
+            aria-label={t("alerts.search")}
+            className="pl-11"
+          />
         </div>
+
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+          <TabsList aria-label="Filter">
+            <TabsTrigger value="all">{t("alerts.filter.all")}</TabsTrigger>
+            <TabsTrigger value="SPURIOUS">{t("alerts.filter.spurious")}</TabsTrigger>
+            <TabsTrigger value="NSQ">{t("alerts.filter.nsq")}</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {error && (
           <EmptyState icon={<ShieldCheck size={28} strokeWidth={1.5} />} title={t("err.alerts")}>
@@ -108,17 +107,9 @@ export default function AlertsPage() {
           <EmptyState icon={<ShieldCheck size={28} strokeWidth={1.5} />}>{t("alerts.empty")}</EmptyState>
         )}
 
-        <div className="flex flex-col gap-3">
-          {filtered.slice(0, shown).map((item, i) => (
-            <div
-              key={`${item.sourceMonth}-${item.batchNorm}-${item.drugName}`}
-              className="ndc-rise"
-              style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
-            >
-              <AlertCard item={item} />
-            </div>
-          ))}
-        </div>
+        {filtered.slice(0, shown).map((item) => (
+          <AlertCard key={`${item.sourceMonth}-${item.batchNorm}-${item.drugName}`} item={item} />
+        ))}
 
         {filtered.length > shown && (
           <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>{t("common.showMore")}</Button>

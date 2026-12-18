@@ -4,7 +4,10 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("ndc-shimmer rounded-input", className)}
+      className={cn(
+        "animate-pulse rounded-input bg-surface-2",
+        className,
+      )}
     />
   );
 }

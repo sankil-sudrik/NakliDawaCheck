@@ -1,6 +1,6 @@
 {
   "name": "nakli-dawa-check",
-  "version": "1.0.0",
+  "version": "0.9.0",
   "private": true,
   "description": "A 10-second check before you buy medicine for someone you love.",
   "license": "MIT",
@@ -12,8 +12,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "setup:aws": "tsx scripts/setup-aws.ts",
-    "ingest": "tsx scripts/ingest-alerts.ts",
-    "icons": "tsx scripts/make-icons.ts"
+    "ingest": "tsx scripts/ingest-alerts.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.700.0",
@@ -47,7 +46,6 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.1.0",
-    "sharp": "^0.33.5",
     "tailwindcss": "^4.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",

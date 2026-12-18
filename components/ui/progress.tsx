@@ -11,11 +11,11 @@ export const Progress = React.forwardRef<
   <ProgressPrimitive.Root
     ref={ref}
     value={value}
-    className={cn("relative h-2 w-full overflow-hidden rounded-full bg-line/80 shadow-[inset_0_1px_2px_rgba(11,18,32,0.08)]", className)}
+    className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-line", className)}
     {...props}
   >
     <ProgressPrimitive.Indicator
-      className="relative h-full rounded-full bg-gradient-to-r from-brand via-brand-3 to-accent transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      className="h-full rounded-full bg-brand transition-[width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
       style={{ width: `${value ?? 0}%` }}
     />
   </ProgressPrimitive.Root>

@@ -26,11 +26,15 @@ interface Props {
 export function ProcessingSheet({ open, imageUrl, done, stepMs = 1200, onFinished, onCancel }: Props) {
   const { t } = useI18n();
   const [completed, setCompleted] = useState(0);
+  const finishedRef = useRef(false);
   const onFinishedRef = useRef(onFinished);
   onFinishedRef.current = onFinished;
 
   useEffect(() => {
-    if (!open) setCompleted(0);
+    if (!open) {
+      setCompleted(0);
+      finishedRef.current = false;
+    }
   }, [open]);
 
   useEffect(() => {
@@ -43,12 +47,12 @@ export function ProcessingSheet({ open, imageUrl, done, stepMs = 1200, onFinishe
   }, [open, completed, done, stepMs]);
 
   useEffect(() => {
-    if (!open || !done || completed < STEP_KEYS.length) return;
-    const id = setTimeout(() => onFinishedRef.current(), 250);
-    return () => clearTimeout(id);
+    if (open && done && completed >= STEP_KEYS.length && !finishedRef.current) {
+      finishedRef.current = true;
+      const id = setTimeout(() => onFinishedRef.current(), 250);
+      return () => clearTimeout(id);
+    }
   }, [open, done, completed]);
-
-  const pct = Math.round((completed / STEP_KEYS.length) * 100);
 
   return (
     <Sheet open={open}>
@@ -61,80 +65,46 @@ export function ProcessingSheet({ open, imageUrl, done, stepMs = 1200, onFinishe
         aria-describedby="proc-desc"
       >
         <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center gap-6 px-6 py-10">
-          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-            {imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageUrl} alt="" className="h-full w-full scale-110 object-cover opacity-25 blur-2xl" />
-            )}
-            <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,rgba(14,90,82,0.2),transparent_65%),linear-gradient(180deg,rgba(245,242,234,0.6),rgba(245,242,234,0.94))]" />
-          </div>
-
-          <SheetTitle className="relative z-10 text-center font-display text-[34px] leading-[1.05] text-ink">
-            {t("proc.title")}
-          </SheetTitle>
+          {imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl} alt="" aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 h-full w-full scale-110 object-cover opacity-20 blur-2xl" />
+          )}
+          <SheetTitle className="relative z-10 font-display text-[32px] leading-9 text-ink">{t("proc.title")}</SheetTitle>
           <SheetDescription id="proc-desc" className="sr-only">{t("proc.powered")}</SheetDescription>
 
-          <div className="relative z-10 w-full max-w-[300px] overflow-hidden rounded-[26px] border border-white/80 bg-surface/95 p-2.5 shadow-lift">
-            <div className="relative overflow-hidden rounded-[18px]">
-              {imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl} alt="" className="aspect-[4/3] w-full object-cover" />
-              ) : (
-                <StripArt scan />
-              )}
-              {!done && imageUrl && <div className="ndc-scan-line" aria-hidden="true" />}
-            </div>
+          <div className="relative z-10 w-full max-w-xs overflow-hidden rounded-[22px] border border-line bg-surface p-3 shadow-card">
+            {imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageUrl} alt="" className="aspect-[4/3] w-full rounded-[14px] object-cover" />
+            ) : (
+              <StripArt scan />
+            )}
           </div>
 
           <div className="relative z-10 w-full">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[13px] font-medium text-ink-2">{t("proc.title")}</span>
-              <span className="font-mono text-[12px] tabular-nums text-ink-3">{pct}%</span>
-            </div>
-            <Progress value={pct} aria-label={t("proc.title")} />
-            <ul className="mt-5 flex flex-col gap-2" aria-live="polite">
+            <Progress value={(completed / STEP_KEYS.length) * 100} aria-label={t("proc.title")} />
+            <ul className="mt-5 flex flex-col gap-3" aria-live="polite">
               {STEP_KEYS.map((k, i) => {
                 const isDone = i < completed;
                 const active = i === completed;
                 return (
-                  <li
-                    key={k}
-                    className={cn(
-                      "flex items-center gap-3 rounded-2xl border px-3.5 py-3 text-[15.5px] transition-[background-color,border-color,color,box-shadow] duration-500",
-                      active
-                        ? "border-white/80 bg-surface/90 text-ink shadow-card"
-                        : isDone
-                          ? "border-transparent text-ink"
-                          : "border-transparent text-ink-3",
-                    )}
-                  >
+                  <li key={k} className={cn("flex items-center gap-3 text-[16px]", isDone || active ? "text-ink" : "text-ink-3")}>
                     <span
                       className={cn(
-                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-500",
-                        isDone
-                          ? "bg-green text-white shadow-[0_6px_14px_-6px_rgba(21,127,61,0.7)]"
-                          : active
-                            ? "bg-brand-soft text-brand ring-1 ring-brand/15"
-                            : "bg-surface-2/80 text-ink-3",
+                        "flex h-7 w-7 items-center justify-center rounded-full",
+                        isDone ? "bg-green text-white" : active ? "bg-brand-soft text-brand" : "bg-surface-2",
                       )}
                     >
-                      {isDone ? (
-                        <Check size={15} strokeWidth={2.6} />
-                      ) : active ? (
-                        <Loader2 size={15} className="animate-spin" />
-                      ) : (
-                        <span className="h-1.5 w-1.5 rounded-full bg-ink-3/50" />
-                      )}
+                      {isDone ? <Check size={16} strokeWidth={2.5} /> : active ? <Loader2 size={16} className="animate-spin" /> : null}
                     </span>
                     {t(k)}
-                    {active && <span className="ml-auto h-1.5 w-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
                   </li>
                 );
               })}
             </ul>
           </div>
 
-          <p className="relative z-10 mt-auto text-center text-xs leading-5 text-ink-3">{t("proc.powered")}</p>
+          <p className="relative z-10 mt-auto text-center text-xs text-ink-3">{t("proc.powered")}</p>
           <Button variant="ghost" size="sm" onClick={onCancel} className="relative z-10">
             {t("common.cancel")}
           </Button>

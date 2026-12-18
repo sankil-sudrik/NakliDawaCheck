@@ -19,9 +19,7 @@ export const metadata: Metadata = {
   description:
     "A 10-second check before you buy medicine for someone you love. Photograph a strip, compare its QR with the print, and look it up in CDSCO flagged batch lists.",
   applicationName: "Nakli Dawa Check",
-  manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Dawa Check", statusBarStyle: "default" },
+  icons: { icon: "/icon.svg" },
   openGraph: {
     title: "Nakli Dawa Check",
     description: "A 10-second check before you buy medicine for someone you love.",

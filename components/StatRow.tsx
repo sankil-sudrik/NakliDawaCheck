@@ -1,6 +1,5 @@
 "use client";
 
-import { CalendarDays, ScanLine, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n";
@@ -36,24 +35,12 @@ export function StatRow() {
       </div>
     );
   }
-  const chip =
-    "inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-surface/70 px-3 py-1.5 text-[12.5px] font-medium text-ink-2 shadow-card backdrop-blur";
+  const chip = "rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink-2";
   return (
     <div className="flex flex-wrap gap-2">
-      <span className={chip}>
-        <ScanLine size={14} strokeWidth={1.9} className="text-brand" />
-        {t("landing.stat.checks", { n: stats.checks.toLocaleString("en-IN") })}
-      </span>
-      <span className={chip}>
-        <ShieldAlert size={14} strokeWidth={1.9} className="text-accent-2" />
-        {t("landing.stat.flagged", { n: stats.flaggedCount.toLocaleString("en-IN") })}
-      </span>
-      {stats.latestMonth && (
-        <span className={chip}>
-          <CalendarDays size={14} strokeWidth={1.9} className="text-brand" />
-          {t("landing.stat.latest", { month: month(stats.latestMonth) })}
-        </span>
-      )}
+      <span className={chip}>{t("landing.stat.checks", { n: stats.checks.toLocaleString("en-IN") })}</span>
+      <span className={chip}>{t("landing.stat.flagged", { n: stats.flaggedCount.toLocaleString("en-IN") })}</span>
+      {stats.latestMonth && <span className={chip}>{t("landing.stat.latest", { month: month(stats.latestMonth) })}</span>}
     </div>
   );
 }

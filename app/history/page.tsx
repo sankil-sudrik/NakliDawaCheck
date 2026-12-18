@@ -25,59 +25,47 @@ export default function HistoryPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <div>
-          <h1 className="font-display text-[36px] leading-[1.05] text-ink">{t("history.title")}</h1>
-          <p className="mt-2 text-[15px] leading-6 text-ink-2">{t("history.sub")}</p>
+          <h1 className="font-display text-[34px] leading-10 text-ink">{t("history.title")}</h1>
+          <p className="mt-1 text-[15px] leading-6 text-ink-2">{t("history.sub")}</p>
         </div>
 
-        {!items && (
-          <div className="flex flex-col gap-3" aria-busy="true">
-            <Skeleton className="h-24 w-full rounded-card" />
-            <Skeleton className="h-24 w-full rounded-card" />
-          </div>
-        )}
+        {!items && <Skeleton className="h-24 w-full rounded-card" />}
 
         {items && items.length === 0 && (
           <EmptyState icon={<HistoryIcon size={28} strokeWidth={1.5} />}>{t("history.empty")}</EmptyState>
         )}
 
-        <div className="flex flex-col gap-3">
-          {items?.map((e, i) => {
-            const exp = e.expiry ? (/^\d{4}-\d{2}$/.test(e.expiry) ? month(e.expiry) : e.expiry) : undefined;
-            return (
-              <Link
-                key={e.id}
-                href={`/result/${e.id}`}
-                className="ndc-rise group block"
-                style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
-              >
-                <Card className="flex min-h-[88px] items-center gap-3.5 p-3 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]">
-                  {e.thumb ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={e.thumb} alt="" className="h-16 w-16 shrink-0 rounded-[14px] object-cover ring-1 ring-line/80" />
-                  ) : (
-                    <span className={`ml-1 h-16 w-2 shrink-0 rounded-full ${DOT[e.verdict]}`} aria-hidden="true" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[e.verdict]}`} aria-hidden="true" />
-                      <p className="truncate text-[16px] font-semibold text-ink">{e.product ?? t("history.unknown")}</p>
-                    </div>
-                    <p className="mt-0.5 truncate font-mono text-[13px] text-ink-2">
-                      {e.batch ?? t("history.noBatch")}{exp ? ` · ${exp}` : ""}
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-2 text-[12px] text-ink-3">
-                      {t(`verdict.${e.verdict}.title`)} · {date(e.date)}
-                      {e.sample && <Badge variant="neutral">{t("common.sample")}</Badge>}
-                    </p>
+        {items?.map((e) => {
+          const exp = e.expiry ? (/^\d{4}-\d{2}$/.test(e.expiry) ? month(e.expiry) : e.expiry) : undefined;
+          return (
+            <Link key={e.id} href={`/result/${e.id}`} className="block">
+              <Card className="flex min-h-[88px] items-center gap-3 p-3 transition-transform active:scale-[0.99]">
+                {e.thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={e.thumb} alt="" className="h-16 w-16 shrink-0 rounded-input object-cover" />
+                ) : (
+                  <span className={`h-16 w-2 shrink-0 rounded-full ${DOT[e.verdict]}`} aria-hidden="true" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[e.verdict]}`} aria-hidden="true" />
+                    <p className="truncate text-[16px] font-semibold text-ink">{e.product ?? t("history.unknown")}</p>
                   </div>
-                  <ChevronRight size={20} strokeWidth={1.75} className="mr-1 shrink-0 text-ink-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-brand" />
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
+                  <p className="mt-0.5 truncate font-mono text-[13px] text-ink-2">
+                    {e.batch ?? t("history.noBatch")}{exp ? ` · ${exp}` : ""}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-2 text-[12px] text-ink-3">
+                    {t(`verdict.${e.verdict}.title`)} · {date(e.date)}
+                    {e.sample && <Badge variant="neutral">{t("common.sample")}</Badge>}
+                  </p>
+                </div>
+                <ChevronRight size={20} strokeWidth={1.75} className="shrink-0 text-ink-3" />
+              </Card>
+            </Link>
+          );
+        })}
 
         {items && items.length > 0 && (
           <Button variant="danger" size="sm" onClick={() => setConfirm(true)}>

@@ -32,7 +32,7 @@ Verdict: any fail = RED. Else any warn (or nothing readable) = AMBER. Else GREEN
 
 ```mermaid
 flowchart LR
-  P["Phone (PWA)<br/>camera + QR decode in browser"] -->|"JPEG + QR text"| A["AWS Amplify Hosting<br/>Next.js route handlers"]
+  P["Phone<br/>camera + QR decode in browser"] -->|"JPEG + QR text"| A["Next.js route handlers"]
   A -->|DetectDocumentText| T["Amazon Textract"]
   A -->|Converse, image| B["Amazon Bedrock<br/>Nova Lite"]
   A -->|"batch lookup, stats"| D[("Amazon DynamoDB")]
@@ -82,37 +82,7 @@ Make sure Amazon Nova Lite is enabled for your account in Sydney (Bedrock consol
 | `APP_BEDROCK_MODEL_ID` | default `amazon.nova-lite-v1:0` |
 | `NEXT_PUBLIC_REPO_URL` | optional footer link |
 
-The prefix is `APP_` because Amplify rejects variable names starting with `AWS_`.
-
-## Deploy to AWS Amplify Hosting
-
-1. Push this repo to GitHub.
-2. Amplify console, **Create new app**, **Host web app**, pick the repo. Amplify detects Next.js (SSR) and uses `amplify.yml`.
-3. Add the `APP_*` environment variables above (and `NEXT_PUBLIC_REPO_URL` if you like).
-4. **Compute role:** Amplify app settings, IAM roles, create a service role for compute and attach the policy below. This is how the deployed app gets credentials; there are no keys.
-5. Deploy. Open the Amplify URL on your phone and **Add to Home Screen**.
-
-### Least-privilege IAM policy
-
-`npm run setup:aws` prints this with your real table ARN and bucket name filled in.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    { "Effect": "Allow", "Action": ["textract:DetectDocumentText"], "Resource": "*" },
-    { "Effect": "Allow", "Action": ["bedrock:InvokeModel", "bedrock:Converse"],
-      "Resource": ["arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0",
-                   "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0",
-                   "arn:aws:bedrock:ap-southeast-2:*:inference-profile/*"] },
-    { "Effect": "Allow",
-      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query", "dynamodb:BatchWriteItem"],
-      "Resource": ["arn:aws:dynamodb:ap-southeast-2:<account-id>:table/NakliDawa"] },
-    { "Effect": "Allow", "Action": ["s3:PutObject"],
-      "Resource": ["arn:aws:s3:::<your-bucket>/reports/*"] }
-  ]
-}
-```
+The prefix is `APP_` because env tooling rejects variable names starting with `AWS_`.
 
 ## Data model (single DynamoDB table `NakliDawa`, PK + SK strings, on-demand, TTL on `ttl`)
 
@@ -134,7 +104,6 @@ Add a month's data by editing a CSV (see `data/cdsco-alerts.csv` for the columns
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run setup:aws` | create table + bucket, print env + IAM policy |
 | `npm run ingest -- <csv>` | load flagged batches |
-| `npm run icons` | regenerate PWA icons |
 
 ## Project layout
 
@@ -145,7 +114,7 @@ lib/engine/     pure code: normalize, qr, label, checks, verdict, samples, tests
 lib/ai/         Bedrock visual pass (display-only)
 lib/db/         DynamoDB / S3 access
 lib/i18n/       English + Hindi strings
-scripts/        setup-aws, ingest-alerts, make-icons
+scripts/        setup-aws, ingest-alerts
 ```
 
 ## Privacy
@@ -154,7 +123,7 @@ Photos are processed in memory and are **not stored** unless you tap **Report th
 
 ## What it can't do
 
-It can't prove a medicine is genuine. A perfect copy with a copied QR and an unlisted batch will pass. The lists only cover samples regulators tested. OCR can misread text. QR formats vary by company. **Always ask your pharmacist.** See `DECISIONS.md` for design calls and known limits.
+It can't prove a medicine is genuine. A perfect copy with a copied QR and an unlisted batch will pass. The lists only cover samples regulators tested. OCR can misread text. QR formats vary by company. **Always ask your pharmacist.**
 
 ## Data sources
 

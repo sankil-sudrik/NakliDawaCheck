@@ -1,7 +1,6 @@
 "use client";
 
 import { Camera, Flag, RotateCcw, Share2 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -18,12 +17,9 @@ import { useI18n } from "@/lib/i18n";
 import { loadResult, type StoredResult } from "@/lib/session";
 import { buildComplaint, buildShareText, shareText } from "@/lib/share";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 export default function ResultPage() {
   const { t, date } = useI18n();
   const router = useRouter();
-  const reduce = useReducedMotion();
   const params = useParams<{ id: string }>();
   const id = params?.id;
   const [result, setResult] = useState<StoredResult | null>(null);
@@ -42,7 +38,7 @@ export default function ResultPage() {
     return (
       <AppShell>
         <div className="flex flex-col gap-4" aria-busy="true">
-          <Skeleton className="h-64 w-full rounded-[32px]" />
+          <Skeleton className="h-64 w-full rounded-[28px]" />
           <Skeleton className="h-48 w-full rounded-card" />
         </div>
       </AppShell>
@@ -61,21 +57,13 @@ export default function ResultPage() {
 
   return (
     <AppShell className="pb-28">
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: EASE }}
-        className="flex flex-col gap-4"
-      >
+      <div className="flex flex-col gap-4">
         <VerdictCard verdict={r.verdict} reason={reason} sample={result.sample} photoUrl={result.thumb} />
 
         {blurry && (
-          <div
-            role="status"
-            className="flex items-center justify-between gap-3 rounded-2xl border border-amber/30 bg-amber-soft/80 px-4 py-3 text-[15px] text-amber-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]"
-          >
-            <span className="leading-6">{t("result.blurry")}</span>
-            <Button asChild variant="secondary" size="sm" className="shrink-0">
+          <div role="status" className="flex items-center justify-between gap-3 rounded-input border border-amber/40 bg-amber-soft px-4 py-3 text-[15px] text-amber-ink">
+            <span>{t("result.blurry")}</span>
+            <Button asChild variant="secondary" size="sm">
               <Link href="/check">{t("result.retake")}</Link>
             </Button>
           </div>
@@ -85,7 +73,7 @@ export default function ResultPage() {
         <ChecksList checks={r.checks} />
         <ObservationsCard visual={r.visual} />
 
-        <p className="px-1 pt-1 text-center text-[14px] leading-6 text-ink-3">
+        <p className="px-1 text-center text-[14px] text-ink-3">
           {t("result.checkedOn", { date: dateLabel })} · {t("verdict.ask")}
         </p>
 
@@ -95,20 +83,20 @@ export default function ResultPage() {
             {t("result.report")}
           </Button>
         )}
-      </motion.div>
+      </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-[456px] gap-2 rounded-[24px] border border-white/70 bg-surface/90 p-2 shadow-lift backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line/70 bg-bg/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-[480px] gap-3">
           <Button className="flex-1" onClick={() => router.push("/check")}>
-            <Camera size={20} strokeWidth={1.8} />
+            <Camera size={20} strokeWidth={1.75} />
             {t("result.another")}
           </Button>
-          <Button variant="secondary" size="icon" aria-label={t("result.share")} onClick={onShare} className="h-14 w-14 shrink-0">
-            <Share2 size={20} strokeWidth={1.8} />
+          <Button variant="secondary" size="icon" aria-label={t("result.share")} onClick={onShare} className="h-14 w-14">
+            <Share2 size={20} strokeWidth={1.75} />
           </Button>
           {blurry && (
-            <Button variant="secondary" size="icon" aria-label={t("result.retake")} onClick={() => router.push("/check")} className="h-14 w-14 shrink-0">
-              <RotateCcw size={20} strokeWidth={1.8} />
+            <Button variant="secondary" size="icon" aria-label={t("result.retake")} onClick={() => router.push("/check")} className="h-14 w-14">
+              <RotateCcw size={20} strokeWidth={1.75} />
             </Button>
           )}
         </div>
